@@ -724,8 +724,8 @@ function renderAdmin() {
   const attn = S.feeds.filter(needsAttention).length;
   const recLeft = RECS.reduce((n, g) => n + g.items.filter(it => !S.ign.has(it[1]) && !S.feeds.some(f => sameUrl(f.xml_url, it[1]))).length, 0);
   const recAdded = RECS.reduce((n, g) => n + g.items.filter(it => S.feeds.some(f => sameUrl(f.xml_url, it[1]))).length, 0);
-  const tabs = '<div class="subtabs" role="tablist">' + [["feeds", "All feeds", S.feeds.length], ["attention", "Needs attention", attn], ["recs", "Recommended", recLeft]].concat(window.FR_WEB ? [["device", "This device", ""]] : []).map(t =>
-    '<button class="subtab" role="tab" aria-selected="' + (S.adminTab === t[0]) + '" data-sub="' + t[0] + '">' + t[1] + (t[2] === "" ? "" : '<span class="n">' + t[2] + "</span>") + "</button>").join("") + "</div>";
+  const tabs = '<div class="subtabs" role="tablist">' + [["feeds", "All feeds", S.feeds.length], ["attention", "Needs attention", attn], ["recs", "Recommended", recLeft]].map(t =>
+    '<button class="subtab" role="tab" aria-selected="' + (S.adminTab === t[0]) + '" data-sub="' + t[0] + '">' + t[1] + '<span class="n">' + t[2] + "</span>" + "</button>").join("") + "</div>";
   let body = "";
   const canDrag = !S.aq && S.statusFilter === "all";
   if (S.adminTab === "feeds") {
@@ -742,7 +742,6 @@ function renderAdmin() {
       '<div class="tblwrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="pickAll" aria-label="Select all shown"' + (list.length && list.every(f => S.picked.has(f.id)) ? " checked" : "") + '></th><th>Feed</th><th>Folder</th><th>Status</th><th>Newest post</th><th class="num">Unread</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' +
       (list.length ? groupedRows(list, canDrag, !!(S.aq || S.statusFilter !== "all")) : '<tr><td colspan="7" class="empty">No feeds match.</td></tr>') + "</tbody></table></div>";
   }
-  if (S.adminTab === "device" && window.FR_WEB) body = window.FR_WEB.deviceHtml();   /* web edition: this device's connection */
   if (S.adminTab === "attention") {
     const pool = S.feeds.filter(f => !S.keep.has(f.id));
     const rep = pool.filter(f => replFor(f));
@@ -782,7 +781,10 @@ function renderAdmin() {
       }).join("") + (recLeft ? "" : '<div class="empty">Every suggestion is either added or ignored.</div>') + ignoredHtml() + (recAdded ? '<p class="group-note">' + recAdded + " recommended feed" + (recAdded === 1 ? " is" : "s are") + " already in your feeds, so " + (recAdded === 1 ? "it is" : "they are") + " not listed here.</p>" : "") + '<p class="group-note">' + esc(NOT_FOUND_NOTE) + "</p>";
   }
   const keepId = document.activeElement && document.activeElement.id;
-  $("#admin").innerHTML = '<div class="wrap"><h2>Settings</h2><p class="lede">Add, rename, move and delete the feeds behind the reader. Deleting a feed removes its unsaved stories; saved stories stay. Every delete can be undone for a few seconds.</p>' + tabs + body + "</div>";
+  const dark = document.documentElement.dataset.theme === "dark";
+  const look = '<h3 class="sechead">Light / dark</h3><div class="card"><button type="button" class="theme-toggle" id="themeBtn" aria-label="' + (dark ? "Switch to light mode" : "Switch to dark mode") + '" title="Switch color theme"><span class="glyph" id="themeGlyph" aria-hidden="true">' + (dark ? "&#9728;" : "&#9790;") + "</span></button></div>";
+  const key = window.FR_WEB ? '<h3 class="sechead">GitHub key</h3>' + window.FR_WEB.deviceHtml() : "";   /* web edition only */
+  $("#admin").innerHTML = '<div class="wrap"><div class="sethead"><h2>Settings</h2><button type="button" class="btn" id="closeSettings">&#10005; Close</button></div>' + look + key + '<h3 class="sechead">Feeds</h3><p class="lede">Add, rename, move and delete the feeds behind the reader. Deleting a feed removes its unsaved stories; saved stories stay. Every delete can be undone for a few seconds.</p>' + tabs + body + "</div>";
   if (keepId && (keepId === "aq" || keepId === "addUrl")) { const el = document.getElementById(keepId); if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; } }
 }
 async function previewFeed(url, title, pair) {
@@ -867,6 +869,7 @@ document.addEventListener("click", async e => {
   if (t.id === "overlay") { closeModal(); return; }
   if (t.closest("#fsDown")) { setFs(fsNow() - 5); return; }
   if (t.closest("#fsUp")) { setFs(fsNow() + 5); return; }
+  if (t.closest("#closeSettings")) { showTab("reader"); return; }   /* back to the stories you were on */
   if (t.closest("#themeBtn")) { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); return; }
   /* admin */
   if ((x = c("data-sub"))) { S.adminTab = x.dataset.sub; S.addErrors = []; renderAdmin(); return; }
@@ -1085,8 +1088,11 @@ function setFs(v) {
 /* ---------- theme + byline ---------- */
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
-  $("#themeGlyph").textContent = t === "dark" ? "☀" : "☾";   /* sun when dark, moon when light */
-  $("#themeBtn").setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  const b = $("#themeBtn");   /* the button lives in Settings, so it is only there while Settings is open */
+  if (b) {
+    $("#themeGlyph").textContent = t === "dark" ? "☀" : "☾";   /* sun when dark, moon when light */
+    b.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  }
   try { localStorage.setItem("fr-theme", t); } catch (e) {}
 }
 (function () {

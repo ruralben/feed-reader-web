@@ -370,3 +370,8 @@ a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
   .tabs{margin-left:0}
   .statusline{display:none}
 }
+
+/* Settings is split into named sections: light/dark, GitHub key, Feeds */
+.wrap h3.sechead{font:600 calc(18px * var(--fs))/1.2 var(--font-read);margin:22px 0 10px;padding-top:16px;border-top:2px solid var(--line)}
+.sethead{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
+.sethead h2{margin:0}

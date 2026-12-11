@@ -699,7 +699,7 @@
     if (ok) { checkRemote(true); flushSoon(1000); }
   }
 
-  /* Settings > This device: the connection, a new key, or disconnect */
+  /* Settings > GitHub key: the connection, a new key, or disconnect */
   function deviceHtml() {
     const fmt = t => t ? new Date(t * 1000).toLocaleString("en-US") : "never";
     const waiting = Object.keys(D.pend.read).length + Object.keys(D.pend.saved).length;
