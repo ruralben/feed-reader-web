@@ -699,19 +699,20 @@
     if (ok) { checkRemote(true); flushSoon(1000); }
   }
 
-  /* the "Key" button in the header */
-  document.addEventListener("click", e => {
-    if (!e.target.closest || !e.target.closest("#devBtn")) return;
+  /* Settings > This device: the connection, a new key, or disconnect */
+  function deviceHtml() {
     const fmt = t => t ? new Date(t * 1000).toLocaleString("en-US") : "never";
-    window.openModal('<header><h3>This device</h3></header><div class="mb"><p class="hint">Connected to <b>' + escH(cfg ? cfg.repo : "nothing") + '</b>. Last confirmed with GitHub: ' + escH(fmt(D.sync.last_ok)) + '.' +
-      (Object.keys(D.pend.read).length + Object.keys(D.pend.saved).length ? " Changes waiting to be saved: " + (Object.keys(D.pend.read).length + Object.keys(D.pend.saved).length) + "." : "") + '</p>' +
-      '<p class="hint">Disconnecting removes the key and this device\'s copy of the library. Your data on GitHub is not touched. To revoke the key itself, delete it at github.com/settings/personal-access-tokens.</p></div>' +
-      '<div class="mf"><button class="btn" data-close="1">Close</button><button class="btn" id="devNew">Use a different key</button><button class="btn danger" id="devOff">Disconnect this device</button></div>',
-      ev => {
-        if (ev.target.closest("[data-close]")) window.closeModal();
-        if (ev.target.id === "devNew") { window.closeModal(); reconnect(""); }
-        if (ev.target.id === "devOff") { lsDel("fr-gh"); lsDel("fr-pending"); idbClear().then(() => location.reload()); }
-      });
+    const waiting = Object.keys(D.pend.read).length + Object.keys(D.pend.saved).length;
+    return '<div class="card"><p>Connected to <b>' + escH(cfg ? cfg.repo : "nothing") + '</b>. Last confirmed with GitHub: ' + escH(fmt(D.sync.last_ok)) + '.' +
+      (waiting ? " Changes waiting to be saved: " + waiting + "." : "") + '</p>' +
+      '<p class="hint">Disconnecting removes the key and this device\'s copy of the library. Your data on GitHub is not touched. To revoke the key itself, delete it at github.com/settings/personal-access-tokens.</p>' +
+      '<div class="tools"><button class="btn" id="devNew" type="button">Use a different key</button><button class="btn danger" id="devOff" type="button">Disconnect this device</button></div></div>';
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#devNew, #devOff");
+    if (!b) return;
+    if (b.id === "devNew") reconnect("");
+    else if (confirm("Disconnect this device? You will need the key (or a new one) to connect again.")) { lsDel("fr-gh"); lsDel("fr-pending"); idbClear().then(() => location.reload()); }
   });
 
   /* ------------------------------------------------------------------ start up */
@@ -748,5 +749,5 @@
     if (document.hidden) { if (Object.keys(D.pend.read).length || Object.keys(D.pend.saved).length) flushNow(); }
     else { checkRemote(false); watchRun(false); }
   });
-  window.FR_WEB = {data: D, checkRemote, flushNow};
+  window.FR_WEB = {data: D, checkRemote, flushNow, deviceHtml};
 })();

@@ -283,7 +283,7 @@ a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
 
 .footrow{display:flex;align-items:center;gap:8px}
 .nav-foot .navnote{margin:8px 0 0}
-.btn.gear{font-size:calc(16px * var(--fs));line-height:1;padding:5px 9px}
+.tab.geartab{font-size:calc(21px * var(--fs));line-height:1;padding:6px 12px}
 .scard .fh .step{border:0;background:none;color:inherit;font-size:calc(13px * var(--fs));line-height:1;padding:4px 7px;border-radius:4px;opacity:.75}
 .scard .fh .step:hover{opacity:1;background:var(--bg)}
 #list{overflow-anchor:none}
