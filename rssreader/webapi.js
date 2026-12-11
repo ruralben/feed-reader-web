@@ -369,6 +369,21 @@
     if (mine.conclusion && mine.conclusion !== "success") tellUser("The fetch on GitHub ended with: " + mine.conclusion + ".");
   }
 
+  /* GitHub's own timer runs only a few times a day, so when the app is opened (or comes back to the front)
+     and the last fetch finished more than 30 minutes ago, ask GitHub for a fresh one. At most once every 10 minutes. */
+  const STALE_MS = 30 * 60 * 1000;
+  let lastAuto = 0;
+  async function refreshIfStale() {
+    if (!cfg || !D.loaded || D.refresh.running || D.run || navigator.onLine === false) return;
+    if (Date.now() - lastAuto < 10 * 60 * 1000) return;
+    await watchRun(true);                                  /* learns when the last fetch finished, and whether one is running right now */
+    if (D.refresh.running || D.run) return;
+    if (D.refresh.last && Date.now() - D.refresh.last * 1000 < STALE_MS) return;
+    lastAuto = Date.now();
+    askForFetch(1500);
+    for (let i = 0; i < 30 && (D.run || D.refresh.running); i++) { await new Promise(r => setTimeout(r, 6000)); await watchRun(false); }
+  }
+
   /* ------------------------------------------------------------------ queries (the same questions server.py asked SQLite) */
   const ta = document.createElement("textarea");
   const unesc = s => { if (s.indexOf("&") < 0) return s; ta.innerHTML = s; return ta.value; };
@@ -740,14 +755,14 @@
     }
     hideLoad();
     announceResults();
-    watchRun(true);
+    watchRun(true).then(refreshIfStale);
     if (Object.keys(D.pend.read).length || Object.keys(D.pend.saved).length) flushSoon(2500);
   }
   const ready = bootstrap();
   window.addEventListener("online", () => { checkRemote(true); flushSoon(500); });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { if (Object.keys(D.pend.read).length || Object.keys(D.pend.saved).length) flushNow(); }
-    else { checkRemote(false); watchRun(false); }
+    else { checkRemote(false); watchRun(false); refreshIfStale(); }
   });
   window.FR_WEB = {data: D, checkRemote, flushNow, deviceHtml};
 })();
