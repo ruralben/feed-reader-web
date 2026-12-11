@@ -1,0 +1,27 @@
+/* Web edition extras: the connect screen, the loading card, and hiding what only works on the desktop edition. */
+[hidden]{display:none !important}
+body.web #srv{display:none}
+
+#webconnect, #webload{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+#webconnect{background:rgba(0,0,0,.55)}
+#webload{background:color-mix(in srgb, var(--bg) 88%, transparent);align-items:center;z-index:30}
+.wc-card, .wl-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:min(560px,100%);padding:18px 20px;margin:auto}
+.wc-card h2{margin:0 0 8px;font:600 calc(22px * var(--fs))/1.2 var(--font-read)}
+.wc-card p{margin:6px 0 10px;color:var(--ink)}
+.wc-card label{display:block;margin:12px 0 4px;color:var(--muted);font-size:calc(13px * var(--fs))}
+.wc-card .search{width:100%}
+.wc-steps{margin:8px 0 6px;padding-left:20px;color:var(--ink)}
+.wc-steps li{margin:4px 0}
+.wc-err{color:var(--bad);min-height:1.2em;font-weight:600}
+.wc-keyrow{position:relative}
+.wc-keyrow .search{padding-right:36px}
+.wc-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 8px;border-radius:6px}
+.wc-x:hover{color:var(--ink);background:var(--accent-soft)}
+.wc-row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+.wl-card b{display:block;margin-bottom:10px}
+.wl-track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.wl-track i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s ease}
+
+/* the key box is a plain text box (so the browser never offers to save it as a password), shown as dots */
+#wcKey{-webkit-text-security:disc}

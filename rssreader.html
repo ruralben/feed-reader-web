@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src * data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed Reader</title>
+<link rel="stylesheet" href="rssreader/style.css">
+<link rel="stylesheet" href="rssreader/web.css">
+<meta name="theme-color" content="#1d6a50">
+<link rel="manifest" href="rssreader/manifest.webmanifest">
+<link rel="icon" href="rssreader/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="rssreader/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="rssreader/favicon-180.png">
+</head>
+<body class="web">
+<header>
+  <button class="icon-btn" id="navToggle" aria-label="Show feed list">&#9776;</button>
+  <div class="brand">
+    <h1>Feed Reader</h1>
+    <div class="byline" id="byline">by Ben Winchester, Rural Sociologist.</div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-reader" aria-selected="true" data-tab="reader">Reader</button>
+    <button class="tab" role="tab" id="tab-saved" aria-selected="false" data-tab="saved">Saved</button>
+    <button class="tab" role="tab" id="tab-admin" aria-selected="false" data-tab="admin">Admin</button>
+  </div>
+  <div class="hdr-right">
+    <span class="srv" id="srv" role="status" aria-live="polite" title="Checking the server…"><i></i><b>Server</b></span>
+    <button class="srv syncbtn" id="syncBtn" type="button" hidden title="GitHub sync"><i></i><b>GitHub</b></button>
+    <span class="statusline" id="statusline"></span>
+    <span class="fsgroup" role="group" aria-label="Text size">
+      <button class="btn fsbtn" id="fsDown" aria-label="Smaller text" title="Smaller text"><small>A</small>&minus;</button>
+      <button class="btn fsbtn" id="fsUp" aria-label="Larger text" title="Larger text">A+</button>
+    </span>
+    <button type="button" class="btn small" id="devBtn" title="Key and connection for this device">Device</button>
+    <button type="button" class="theme-toggle" id="themeBtn" aria-label="Switch to dark mode" title="Switch color theme"><span class="glyph" id="themeGlyph" aria-hidden="true">&#9790;</span></button>
+  </div>
+</header>
+
+<main id="reader">
+  <nav id="nav" aria-label="Feeds"></nav>
+  <section id="listcol" aria-label="Stories">
+    <div class="toolbar" id="toolbar"></div>
+    <div id="list" tabindex="0"></div>
+  </section>
+</main>
+
+<section id="admin" aria-label="Admin" hidden></section>
+
+<div id="overlay" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="rssreader/webapi.js"></script>
+<script src="rssreader/app.js"></script>
+</body>
+</html>
